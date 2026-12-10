@@ -1,16 +1,21 @@
 # pi-codex-fast
 
-<img width="679" height="485" alt="Screenshot 2026-07-11 at 10 38 19 AM" alt="Screenshot of a pi agent turn that utilizes the `pi-codex-fast` extension. User message reads, 'This is fast!'. Agent responds, 'Glad to hear it!'" src="https://github.com/user-attachments/assets/0d0bdd79-01a4-45ea-a978-da2869e31924" />
-
+<img width="679" height="485" alt="A pi session with Fast mode enabled" src="https://github.com/user-attachments/assets/0d0bdd79-01a4-45ea-a978-da2869e31924" />
 
 This [pi](https://github.com/earendil-works/pi/tree/main/packages/coding-agent) extension adds Fast and Ultrafast service tiers to supported OpenAI requests.
 
 ## Usage
 
+Requires pi 0.79.7 or later.
+
 Inside pi:
 
-- `/codex-fast` toggles Fast mode.
-- `/codex-ultrafast` toggles Ultrafast mode.
+- `/codex-fast` toggles Fast mode for the current session.
+- `/codex-ultrafast` toggles Ultrafast mode for the current session.
+
+Choosing the other mode switches to it. Choosing the same mode again turns it off.
+The footer shows the selected mode, even on an unsupported model; it shows nothing when off.
+After a toggle, pi tells you whether the mode is active for the current model.
 
 From CLI:
 
@@ -18,20 +23,19 @@ From CLI:
 - `pi --ultrafast`
 - `pi --no-fast` disables Fast and Ultrafast modes.
 
-You cannot enable both modes at the same time.
-`--no-fast` overrides saved settings, `--fast`, and `--ultrafast`.
-CLI flags do not change saved settings.
+CLI flags override the saved mode at launch without changing it. They do not apply again when you switch or reload sessions.
+If you pass more than one flag, `--no-fast` wins, then `--ultrafast`, then `--fast`.
 
 ## Persistence
 
-The extension reads the mode from these pi settings files:
+Toggles save the mode in the session, not in the settings files. Each session can use a different mode, and resuming it restores that mode. Toggling a mode off also saves `off` for that session. If a saved session mode is invalid, restoring it reports an error and leaves speed mode off rather than applying a settings default.
 
-- global: `$PI_CODING_AGENT_DIR/settings.json` (or `~/.pi/agent/settings.json`)
-- project override: `<cwd>/.pi/settings.json`
+Without a session override, the extension looks for a default in these pi settings files, in order:
 
-Use the key `pi-codex-fast.mode`. The allowed values are `off`, `fast`, and `ultrafast`. The extension also accepts the old `enabled` key.
+1. Trusted project: `<cwd>/.pi/settings.json`
+2. Global: `$PI_CODING_AGENT_DIR/settings.json` (or `~/.pi/agent/settings.json`)
 
-Writes go to the global settings file.
+Use the key `pi-codex-fast.mode`. The allowed values are `off`, `fast`, and `ultrafast`. If `mode` is missing or invalid, the old `enabled` key still works (`true` means Fast; `false` means off). Missing files are skipped silently. If a settings file cannot be read or contains malformed JSON, the extension reports the file path and leaves speed mode off. It does not try a lower-priority default. If neither file sets a mode, speed mode is off.
 
 ## Behavior
 
@@ -72,7 +76,7 @@ The extension does not change other requests.
 
 ## Example benchmark
 
-The live benchmark in `evals/` compares Fast mode with the default service tier. Speedups are ratios of median times across three paired trials per model.
+The optional benchmark in `evals/` runs the same prompt with and without Fast mode, alternating which goes first. It reports time to first text (TTFB), turn time, total wall time, and output size. It saves per-run details in `evals/results/`. The speedups below are ratios of median times across three paired trials per model.
 
 | Model | TTFB speedup | Turn speedup | Wall speedup |
 | --- | ---: | ---: | ---: |

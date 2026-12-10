@@ -1,19 +1,19 @@
 {
-  "name": "@calesennett/pi-codex-fast",
-  "version": "0.1.14",
-  "description": "pi extension that adds Fast and Ultrafast service tiers to supported OpenAI requests.",
-  "type": "module",
-  "keywords": [
-    "pi-package",
-    "pi-extension",
-    "codex"
-  ],
-  "files": [
-    "README.md",
-    "assets/",
-    "extensions/"
-  ],
-  "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
-  }
+	"name": "@calesennett/pi-codex-fast",
+	"version": "0.1.15",
+	"description": "pi extension that adds Fast and Ultrafast service tiers to supported OpenAI requests.",
+	"type": "module",
+	"keywords": [
+		"pi-package",
+		"pi-extension",
+		"codex"
+	],
+	"files": [
+		"README.md",
+		"assets/",
+		"extensions/"
+	],
+	"peerDependencies": {
+		"@earendil-works/pi-coding-agent": ">=0.79.7"
+	}
 }

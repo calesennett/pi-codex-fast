@@ -106,6 +106,21 @@ test("requests use the selected tier only for eligible provider/model pairs", as
 	assert.equal(payload.service_tier, "auto");
 });
 
+test("gpt-6.3-astra uses priority for both OpenAI providers in Fast mode only", async () => {
+	const s = session({ fast: true });
+	const payload = { service_tier: "auto" };
+	await s.start();
+	for (const provider of ["openai", "openai-codex"]) {
+		s.ctx.model = { provider, id: "gpt-6.3-astra" };
+		assert.deepEqual(s.request(payload), { service_tier: "priority" });
+	}
+	await s.toggle("ultrafast");
+	for (const provider of ["openai", "openai-codex"]) {
+		s.ctx.model = { provider, id: "gpt-6.3-astra" };
+		assert.equal(s.request(payload), undefined);
+	}
+});
+
 function settingsSession(t) {
 	const dir = mkdtempSync(join(tmpdir(), "pi-codex-fast-"));
 	const previous = process.env.PI_CODING_AGENT_DIR;

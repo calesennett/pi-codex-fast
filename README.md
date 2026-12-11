@@ -53,6 +53,7 @@ Fast mode sets `service_tier: "priority"` for these models:
 - `openai/gpt-6.1-terra`
 - `openai/gpt-6.2-sol`
 - `openai/gpt-6.2-astra`
+- `openai/gpt-6.3-astra`
 
 For each model in this list, you can also use the `openai-codex/` prefix.
 This prefix identifies the legacy provider.
@@ -90,3 +91,4 @@ The optional benchmark in `evals/` runs the same prompt with and without Fast mo
 | `gpt-6.1-terra` | 1.25x | 1.32x | 1.30x |
 | `gpt-6.2-sol` | 1.12x | 1.46x | 1.45x |
 | `gpt-6.2-astra` | 1.36x | 1.45x | 1.44x |
+| `gpt-6.3-astra` | 1.43x | 1.40x | 1.39x |

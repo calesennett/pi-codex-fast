@@ -1,0 +1,45 @@
+{
+	"name": "@calesennett/pi-roam-codex-fast",
+	"version": "0.1.0",
+	"description": "Pi Roam plugin that adds Fast and Ultrafast service tiers to supported OpenAI requests.",
+	"type": "module",
+	"files": [
+		"CHANGELOG.md",
+		"README.md",
+		"composer.module.css",
+		"composer.tsx",
+		"contract.ts",
+		"messages.ts",
+		"plugin.json",
+		"plugin.ts",
+		"server.ts",
+		"settings.tsx",
+		"speed-mode.ts",
+		"web.tsx",
+		"worker.ts"
+	],
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"scripts": {
+		"format": "biome check --write .",
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
+		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",
+		"test:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/page --test --test-timeout=120000 --test-force-exit \"test/*.test.tsx\""
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.5",
+		"@earendil-works/pi-roam": "1.11.0",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/user-event": "14.6.14",
+		"@types/node": "22.19.19",
+		"jsdom": "31.0.1",
+		"typescript": "7.1.1-rc"
+	}
+}

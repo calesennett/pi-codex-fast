@@ -1,0 +1,16 @@
+.trigger {
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+
+.off {
+	color: var(--semantic-color-text-secondary);
+}
+
+.icon {
+	display: inline-block;
+	inline-size: 1em;
+	block-size: 1em;
+	vertical-align: -0.125em;
+	margin-inline-end: var(--semantic-dimension-space-gap-xx-small);
+}

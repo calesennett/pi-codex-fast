@@ -3,7 +3,7 @@
 	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
 }
 
-.off {
+.trigger[data-active="false"] {
 	color: var(--semantic-color-text-secondary);
 }
 

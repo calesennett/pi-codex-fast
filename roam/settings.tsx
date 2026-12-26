@@ -1,5 +1,5 @@
-import { Stack } from "@earendil-works/elanor-react";
-import type { ThingId } from "@earendil-works/pi-roam/v1";
+import type { ThingId, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
 import {
 	ErrorLine,
 	type MakeProps,
@@ -10,86 +10,98 @@ import {
 	useMakeState,
 	useMessages,
 	useOverriddenStart,
+	useThings,
 	useWatch,
 } from "@earendil-works/pi-roam/v1/web";
-import { useState } from "react";
-import { DEFAULT_SPEED_MODE, SpeedModeKind } from "./contract.ts";
+import { useReducer } from "react";
+import { applyChange, type Change, initial, type Settings, SpeedModeKind } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { openAIProvider } from "./plugin.ts";
 import { SPEED_MODES, type SpeedMode } from "./speed-mode.ts";
 
-type Fields = { readonly mode: SpeedMode };
-type Props = MakeProps<Fields>;
-
-const READ = ["mode"] as const;
-const FIRST: Fields = { mode: DEFAULT_SPEED_MODE };
-
-function ModePickerRow({
-	value,
+function ModeRows({
+	workspace,
+	settings,
 	pending,
-	onPick,
+	onChange,
 }: {
-	readonly value: SpeedMode;
-	readonly pending: boolean;
-	readonly onPick: ((mode: SpeedMode) => void) | undefined;
+	workspace: WorkspaceId;
+	settings: Settings;
+	pending: boolean;
+	onChange: ((change: Change) => void) | undefined;
 }) {
 	const { t } = useMessages(messages);
-	const labels: Record<SpeedMode, string> = {
-		off: t("modeOff"),
-		fast: t("modeFast"),
-		ultrafast: t("modeUltrafast"),
-	};
-	const options = SPEED_MODES.map((mode) => ({ value: mode, label: labels[mode] }));
+	const list = useThings(workspace, { kind: ModelProvider });
+	const providers = list.kind === "ready" ? list.rows.filter((row) => !row.hidden && openAIProvider(row.kind)) : [];
+	const options = SPEED_MODES.map((value) => ({ value, label: t(value) }));
+	const inherit = { value: "default" as const, label: t("providerDefault", t(settings.mode)) };
 	return (
 		<RowList>
-			<PickRow
-				data={{ "data-codex-fast-mode": "" }}
-				description={t("modeHint")}
+			<PickRow<SpeedMode>
 				label={t("modeLabel")}
-				onPick={onPick === undefined ? undefined : (picked) => onPick(picked as SpeedMode)}
+				description={t("modeHint")}
 				options={options}
-				pending={pending}
+				value={settings.mode}
 				presentation="dropdown"
-				value={value}
+				pending={pending}
+				onPick={onChange && ((mode) => onChange({ mode }))}
 			/>
+			{providers.map(({ name, thing }) => (
+				<PickRow<SpeedMode | "default">
+					key={thing}
+					label={name}
+					description={t("providerHint")}
+					options={[inherit, ...options]}
+					value={settings.byProvider[thing] ?? "default"}
+					presentation="dropdown"
+					pending={pending}
+					onPick={onChange && ((mode) => onChange({ provider: thing, mode: mode === "default" ? null : mode }))}
+				/>
+			))}
 		</RowList>
 	);
 }
 
+type Props = MakeProps<Settings>;
+
 export function SpeedModeMake({ overrides, ...props }: Props) {
-	return overrides === undefined ? <MakeForm {...props} start={FIRST} /> : <FromThing {...props} thing={overrides} />;
+	return overrides === undefined ? <MakeForm {...props} start={initial} /> : <Override {...props} thing={overrides} />;
 }
 
-function FromThing({ thing, ...props }: Props & { readonly thing: ThingId }) {
+function Override({ thing, ...props }: Props & { thing: ThingId }) {
 	const { start } = useOverriddenStart(
 		SpeedModeKind,
 		props.workspace,
 		thing,
-		READ,
-		(data) => ({ mode: data.mode }),
-		FIRST,
+		["settings"],
+		(data) => data.settings,
+		initial,
 	);
-	return start === undefined ? null : <MakeForm {...props} start={start} />;
+	return start && <MakeForm {...props} start={start} />;
 }
 
-function MakeForm({ blocked, onState, prefill, start }: Props & { readonly start: Fields }) {
-	const [mode, setMode] = useState<SpeedMode>(prefill?.mode ?? start.mode);
-	useMakeState(onState, () => ({ kind: "ready", input: { mode } }), [mode]);
-	return <ModePickerRow onPick={blocked ? undefined : setMode} pending={blocked} value={mode} />;
+function MakeForm({ blocked, onState, prefill, start, workspace }: Props & { start: Settings }) {
+	const [settings, dispatch] = useReducer(applyChange, { ...start, ...prefill });
+	useMakeState(onState, () => ({ kind: "ready", input: settings }), [settings]);
+	return (
+		<ModeRows workspace={workspace} settings={settings} pending={blocked} onChange={blocked ? undefined : dispatch} />
+	);
 }
 
-export function SpeedModeSettings({ held, readOnly }: ThingSettingsProps<typeof SpeedModeKind>) {
-	const mode = useWatch(held.can.read?.mode);
+export function SpeedModeSettings({ held, readOnly, workspace }: ThingSettingsProps<typeof SpeedModeKind>) {
+	const settings = useWatch(held.can.read?.settings);
 	const edit = readOnly ? undefined : held.can.edit;
 	const action = useAction(held);
-	if (mode === undefined) return null;
+	if (!settings) return null;
 	return (
-		<Stack aria-busy={action.pending} data-codex-fast-settings="" gap="xxSmall">
-			<ModePickerRow
-				onPick={edit === undefined ? undefined : (next) => action.run((ctx) => edit.setMode({ mode: next }, ctx))}
+		<>
+			<ModeRows
+				workspace={workspace}
+				settings={settings}
 				pending={action.pending}
-				value={mode}
+				onChange={edit && ((change) => action.run((ctx) => edit.set(change, ctx)))}
 			/>
 			<ErrorLine text={action.error} />
-		</Stack>
+		</>
 	);
 }

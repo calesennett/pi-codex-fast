@@ -7,7 +7,6 @@
 		"CHANGELOG.md",
 		"README.md",
 		"composer.module.css",
-		"composer.tsx",
 		"contract.ts",
 		"messages.ts",
 		"plugin.json",
@@ -31,7 +30,7 @@
 		"test:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/page --test --test-timeout=120000 --test-force-exit \"test/*.test.tsx\""
 	},
 	"peerDependencies": {
-		"@earendil-works/pi-roam": "^1.10.0"
+		"@earendil-works/pi-roam": "^1.11.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.3.5",

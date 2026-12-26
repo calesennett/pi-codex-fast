@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "calesennett.codex-fast",
+	"version": "0.1.0",
+	"title": "Codex Fast",
+	"description": "Adds Fast and Ultrafast OpenAI service tiers to supported requests in sessions, projects, and Pi.",
+	"icon": "bolt",
+	"default": "on"
+}

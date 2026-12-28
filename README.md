@@ -4,6 +4,16 @@
 
 This [pi](https://github.com/earendil-works/pi/tree/main/packages/coding-agent) extension adds Fast and Ultrafast service tiers to supported OpenAI requests.
 
+## Pi Roam
+
+1. In Pi Roam, open **Plugins → Add plugin**.
+2. Paste `npm:@calesennett/pi-roam-codex-fast` into **Source** and select **Look up**.
+3. Confirm the preview shows **Codex Fast**, then select **Install**.
+
+Choose **Off**, **Fast**, or **Ultrafast** in the composer, or set defaults and provider overrides in **Settings → Speed mode**.
+
+In three paired trials with `gpt-6.3-astra` subagents (Low reasoning), Fast cut median wall time for the LRU cache task from 15.77s to 10.91s (**1.45× speedup**).
+
 ## Usage
 
 Requires pi 0.79.7 or later.

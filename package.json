@@ -11,8 +11,12 @@
 	"files": [
 		"README.md",
 		"assets/",
-		"extensions/"
+		"extensions/",
+		"roam/speed-mode.ts"
 	],
+	"scripts": {
+		"test": "node --test test/*.test.mjs"
+	},
 	"peerDependencies": {
 		"@earendil-works/pi-coding-agent": ">=0.79.7"
 	}
